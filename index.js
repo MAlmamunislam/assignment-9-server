@@ -88,11 +88,25 @@ async function run() {
 
                 }
             }
-            const result = await allDataCollection.updateOne(filter , updateDocument);
+            const result = await allDataCollection.updateOne(filter, updateDocument);
             res.send(result);
 
 
         })
+
+        // delete my idea 
+        app.delete('/myidea/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) };
+
+            try {
+                const result = await allDataCollection.deleteOne(query);
+                res.send(result);
+            } catch (error) {
+                console.error("Error deleting idea:", error);
+                res.status(500).send({ message: "Failed to delete idea" });
+            }
+        });
 
         // post comment 
         app.post('/postcomment', async (req, res) => {
@@ -100,6 +114,55 @@ async function run() {
             const result = await allComments.insertOne(comment);
             res.send(result);
         })
+
+        // get comment for card 
+        app.get('/comments/:ideaId', async (req, res) => {
+            const id = req.params.ideaId;
+
+
+            const query = { ideaId: id };
+
+
+            const result = await allComments.find(query).toArray();
+            res.send(result);
+        });
+        // comment delete 
+
+        app.delete('/comments/:id', async (req, res) => {
+            const id = req.params.id;
+
+            try {
+                const query = { _id: new ObjectId(id) };
+                const result = await allComments.deleteOne(query);
+                res.send(result);
+            } catch (error) {
+                console.error("Error deleting comment:", error);
+                res.status(500).send({ message: "Failed to delete comment" });
+            }
+        });
+
+        // edit comment 
+        app.patch('/comments/:id', async (req, res) => {
+            const id = req.params.id;
+            const filter = { _id: new ObjectId(id) };
+            const updatedComment = req.body;
+
+            const updateDocument = {
+                $set: {
+                    text: updatedComment.text 
+                }
+            };
+
+            try {
+                const result = await allComments.updateOne(filter, updateDocument);
+                res.send(result);
+            } catch (error) {
+                console.error("Error updating comment:", error);
+                res.status(500).send({ message: "Failed to update comment" });
+            }
+        });
+
+
 
         await client.connect();
 
