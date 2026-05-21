@@ -149,7 +149,7 @@ async function run() {
 
             const updateDocument = {
                 $set: {
-                    text: updatedComment.text 
+                    text: updatedComment.text
                 }
             };
 
@@ -159,6 +159,28 @@ async function run() {
             } catch (error) {
                 console.error("Error updating comment:", error);
                 res.status(500).send({ message: "Failed to update comment" });
+            }
+        });
+
+        // get my all comment 
+       
+        app.get('/my-comments', async (req, res) => {
+            const email = req.query.email; 
+
+            if (!email) {
+                return res.status(400).json({ message: "Email is required" });
+            }
+
+            try {
+                
+                const myComments = await db.collection('allComments')
+                    .find({ userEmail: email })
+                    .sort({ createdAt: -1 })
+                    .toArray();
+
+                res.json(myComments);
+            } catch (error) {
+                res.status(500).json({ message: "Server error", error });
             }
         });
 
