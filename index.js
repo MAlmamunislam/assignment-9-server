@@ -30,6 +30,7 @@ const client = new MongoClient(uri, {
 });
 async function run() {
     try {
+         // await client.connect();
         const db = client.db('assignmet-9');
         const allDataCollection = db.collection('allcarddata');
         const allComments = db.collection('allComments')
@@ -186,9 +187,9 @@ async function run() {
 
 
 
-        await client.connect();
+       
 
-        await client.db("admin").command({ ping: 1 });
+        // await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
     } finally {
 
